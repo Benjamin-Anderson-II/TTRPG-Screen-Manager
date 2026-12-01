@@ -2,21 +2,61 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 #include "log.h"
+#include "state.h"
+
 std::ofstream logFile;
+ContextManager win_state;
 
-#include <iostream>
+#include "window.h"
+#include "callbacks.h"
+#include "log.h"
 
-#include "app.h"
+
+bool init(){
+    // Log File Stuff
+    logFile.open(LOG_FILE_PATH);
+    if(!logFile.is_open()){
+        std::cerr << "Fatal Error: Unable to open log file" << std::endl;
+        return false;
+    }
+    LOG_NOTE("Log File Opened");
+
+    glfwSetErrorCallback(GLFWErrorCallback);
+    LOG_NOTE("Set GLFW Error Callback");
+
+    if(!glfwInit()){
+        LOG_FATAL("Failed to initialize GLFW");
+        return false;
+    }
+
+    // Create Windows
+    create_PCWin();
+    create_GMWin();
+
+    LOG_NOTE("OpenGL Version: {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
+
+    return true;
+}
+
+void destroy() {
+    destroy_window(&win_state.PCWin);
+    destroy_window(&win_state.GMWin);
+    glfwTerminate();
+    LOG_NOTE("GLFW Terminated");
+    if(logFile.is_open())
+        logFile.close();
+}
 
 int main(int argc, const char *argv[]) {
-    std::cout << "Starting Application\n";
-    auto o_app = App::create();
-    if(o_app == std::nullopt){
-        std::cerr << "Fatal Error: Failed to Create App\n";
-        exit(1);
-    }
-    auto app = std::move(o_app.value());
+    printf("Starting Application\n");
+    init();
 
-    app.launch();
+    do {
+        render_window(&win_state.PCWin);
+        render_window(&win_state.GMWin);
+        glfwPollEvents();
+    } while(!win_state.shouldClose);
+
+    destroy();
     return 0;
 }

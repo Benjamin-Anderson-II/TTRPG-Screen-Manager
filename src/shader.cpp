@@ -4,11 +4,12 @@
 #include "shader.h"
 #include "glad/gl.h"
 #include "log.h"
+#include "state.h"
 
 std::string _readFile2String(const char *fname) {
     std::ifstream file(fname);
     if(!file.is_open()){
-        log_message("Error: Failed to open shader file: {}", fname);
+        LOG_ERR("Failed to open shader file: {}", fname);
         return "";
     }
 
@@ -35,39 +36,29 @@ GLuint _createShader(const char *path, GLenum type) {
         std::string errorLog(maxLength, '\0');
         glGetShaderInfoLog(shader, maxLength, &maxLength, &errorLog[0]);
 
-        log_message("Error::Shader.create() - Failed to create {} shader.",
-                    (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment");
+        LOG_ERR("Failed to create {} shader",
+                (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment");
         if(!maxLength)
-            log_message(" -- Info Log Max Length is 0.");
+            LOG_ERR("-- Info Log Max Length is 0.");
         else
-            log_message(" -- {}", errorLog);
+            LOG_ERR("-- {}", errorLog);
         glDeleteShader(shader);
         return 0;
     } else
-        log_message("Log::Shader.create() - {} Shader at {} Compiled Successfully.",
-                    (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment", path);
+        LOG_NOTE("{} Shader Compiled Successfully",
+                (type==GL_VERTEX_SHADER) ? "Vertex": "Fragment");
     return shader;
 }
-Shader::Shader(Shader&& other) noexcept
-    : m(other.m)
-{
-    other.m.programID = 0;
-}
-Shader& Shader::operator=(Shader&& other) noexcept {
-    m = other.m;
-    other.m.programID = 0;
-    return *this;
-}
 
-std::optional<Shader> Shader::create(const char *vertexShaderPath, const char *fragmentShaderPath) {
-    auto vertex_shader = _createShader(vertexShaderPath, GL_VERTEX_SHADER);
+bool create_shader(const char *vertPath, const char *fragPath) {
+    GLuint vertex_shader = _createShader(vertPath, GL_VERTEX_SHADER);
     if(!vertex_shader)
-        return std::nullopt;
-    auto fragment_shader = _createShader(fragmentShaderPath, GL_FRAGMENT_SHADER);
+        return false;
+    GLuint fragment_shader = _createShader(fragPath, GL_FRAGMENT_SHADER);
     if(!fragment_shader)
-        return std::nullopt;
+        return false;
 
-    auto program = glCreateProgram();
+    GLuint program = glCreateProgram();
     glAttachShader(program, vertex_shader);
     glAttachShader(program, fragment_shader);
     glLinkProgram(program);
@@ -76,31 +67,9 @@ std::optional<Shader> Shader::create(const char *vertexShaderPath, const char *f
     glDetachShader(program, vertex_shader);
     glDetachShader(program, fragment_shader);
 
-    return std::move(Shader(M {
-        .programID = program,
-    }));
-}
+    win_state.activeWindow->shaders[win_state.activeWindow->num_shdrs++] = {
+        .ProgramID = program,
+    };
 
-void Shader::use() noexcept {
-    glUseProgram(m.programID);
-}
-
-bool Shader::change(const char *vertexPath, const char *fragmentPath) {
-    auto vertex_shader = _createShader(vertexPath, GL_VERTEX_SHADER);
-    if(!vertex_shader) return false;
-    auto fragment_shader = _createShader(fragmentPath, GL_FRAGMENT_SHADER);
-    if(!fragment_shader) return false;
-    glAttachShader(m.programID, vertex_shader);
-    glAttachShader(m.programID, fragment_shader);
-    glLinkProgram(m.programID);
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
-    glDetachShader(m.programID, vertex_shader);
-    glDetachShader(m.programID, fragment_shader);
     return true;
-}
-
-Shader::~Shader() {
-    if(m.programID)
-        glDeleteProgram(m.programID);
 }
