@@ -11,6 +11,7 @@ ContextManager win_state;
 #include "callbacks.h"
 #include "log.h"
 
+#define PC_ONLY
 
 bool init(){
     // Log File Stuff
@@ -31,7 +32,9 @@ bool init(){
 
     // Create Windows
     create_PCWin();
+    #ifndef PC_ONLY
     create_GMWin();
+    #endif
 
     LOG_NOTE("OpenGL Version: {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
 
@@ -40,7 +43,9 @@ bool init(){
 
 void destroy() {
     destroy_window(&win_state.PCWin);
+    #ifndef PC_ONLY
     destroy_window(&win_state.GMWin);
+    #endif
     glfwTerminate();
     LOG_NOTE("GLFW Terminated");
     if(logFile.is_open())
@@ -53,7 +58,9 @@ int main(int argc, const char *argv[]) {
 
     do {
         render_window(&win_state.PCWin);
+        #ifndef PC_ONLY
         render_window(&win_state.GMWin);
+        #endif
         glfwPollEvents();
     } while(!win_state.shouldClose);
 
