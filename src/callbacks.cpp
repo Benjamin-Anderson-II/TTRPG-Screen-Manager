@@ -15,7 +15,7 @@ void GLFWKeyCallback(GLFWwindow* window, int key, int scancode, int action, int 
 }
 
 void GLDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userProgram){
-    LOG_NOTE("OpenGL Debug Message: {}", message);
+    LOG_NOTE("OpenGL Debug Message:\n -- {}", message);
 }
 
 void GLFWFrameBufferSizeCallback(GLFWwindow *window, int width, int height) {

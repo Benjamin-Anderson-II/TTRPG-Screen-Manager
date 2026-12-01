@@ -37,7 +37,7 @@ GLuint _createShader(const char *path, GLenum type) {
         glGetShaderInfoLog(shader, maxLength, &maxLength, &errorLog[0]);
 
         LOG_ERR("Failed to create {} shader",
-                (type == GL_VERTEX_SHADER) ? "Vertex" : "Fragment");
+                (type == GL_VERTEX_SHADER) ? "Vertex  " : "Fragment");
         if(!maxLength)
             LOG_ERR("-- Info Log Max Length is 0.");
         else
@@ -46,7 +46,7 @@ GLuint _createShader(const char *path, GLenum type) {
         return 0;
     } else
         LOG_NOTE("{} Shader Compiled Successfully",
-                (type==GL_VERTEX_SHADER) ? "Vertex": "Fragment");
+                (type==GL_VERTEX_SHADER) ? "Vertex  ": "Fragment");
     return shader;
 }
 
