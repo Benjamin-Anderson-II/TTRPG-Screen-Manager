@@ -11,7 +11,7 @@
 
 #include <cstring>
 
-bool _createWin(Window1 *win, const char winName[256]) {
+bool _createWin(Window *win, const char winName[256]) {
     memcpy(win->name, winName, 256);
 
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 4);
@@ -74,6 +74,9 @@ bool create_PCWin() {
     create_shader("src/shaders/player_vertex.glsl", "src/shaders/player_fragment.glsl");
     bind_shader_to_rect(&win_state.PCWin.rectangles[0], &win_state.PCWin.shaders[0]);
     create_texture("textures/container.jpg");
+    create_rect(.25, .25, .5, .5);
+    create_shader("src/shaders/rectangle_default_vertex.glsl", "src/shaders/rectangle_default_fragment.glsl");
+    bind_shader_to_rect(&win_state.PCWin.rectangles[1], &win_state.PCWin.shaders[1]);
     return true;
 }
 bool create_GMWin() {
@@ -86,8 +89,9 @@ bool create_GMWin() {
     return true;
 }
 
-void render_window(Window1 *win) {
-    activate_window(win);
+void render_window(Window *win) {
+    if(win_state.activeWindow != win)
+        activate_window(win);
     glClear(GL_COLOR_BUFFER_BIT);
     for(int i = 0; i < win->num_rects; i++) {
         draw_rect(win->rectangles+i);
@@ -95,7 +99,7 @@ void render_window(Window1 *win) {
     glfwSwapBuffers(win->window);
 }
 
-void destroy_window(Window1 *win) {
+void destroy_window(Window *win) {
     if(win->window)
         glfwDestroyWindow(win->window);
     if(win->rects_vao)

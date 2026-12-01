@@ -21,18 +21,20 @@ std::string _readFile2String(std::string fname) {
     return ss.str();
 }
 
-bool create_rect() {
-    Window1 *activeWin = win_state.activeWindow;
+bool create_rect(float x, float y, float w, float h) {
+    x = x*2-1;
+    y = y*2-1;
+    w *= 2;
+    h *= 2;
+    Window *activeWin = win_state.activeWindow;
     GLuint vao = activeWin->rects_vao;
     GLuint vbo;
-    GLuint bindingIdx = 0; // TODO: change this
+    GLuint bindingIdx = activeWin->num_rects;
     glCreateBuffers(1, &vbo);
-    float vertices[16] = {
-        -1, -1,  0,  0,
-         1, -1,  1,  0,
-        -1,  1,  0,  1,
-         1,  1,  1,  1,
-    };
+    float vertices[16] = { x,   y,    0,  0,
+                           x+w, y,    1,  0,
+                           x,   y+h,  0,  1,
+                           x+w, y+h,  1,  1, };
     // bind vbo to vao
     glNamedBufferStorage(vbo, sizeof(vertices), vertices, 0);
     glVertexArrayVertexBuffer(vao, bindingIdx, vbo, 0, 4*sizeof(float));
@@ -54,18 +56,20 @@ bool create_rect() {
         .x = 0, .y = 0,
         .w = 2, .h = 2,
     };
+    LOG_NOTE("Created Rectangle {}: vbo {}", activeWin->num_rects-1, vbo);
 
     return true;
 }
 
-bool draw_rect(Rectangle1 *rect) {
+bool draw_rect(Rectangle *rect) {
     if(rect->shader)
         glUseProgram(rect->shader->ProgramID);
     glBindBuffer(GL_ARRAY_BUFFER, rect->vbo);
+    glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(float)*4,nullptr);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
     return true;
 }
 
-void bind_shader_to_rect(Rectangle1 *rect, Shader1 *shader) {
+void bind_shader_to_rect(Rectangle *rect, Shader *shader) {
     rect->shader = shader;
 }
