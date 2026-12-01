@@ -1,13 +1,22 @@
 #pragma once
 
 #include <glad/gl.h>
+#include <glm/mat3x3.hpp>
 
 #include "shader.h"
 
+/* A default Rectangle has points at:
+ * { -1, -1,
+ *   -1,  1,
+ *    1, -1,
+ *    1,  1, }
+ * 
+ * The transform describes how different it is from that and in what ways
+ */
 struct Rectangle {
     GLuint vbo;
     GLuint bind_idx;
-    GLfloat x, y, w, h;
+    glm::mat3 transform;
     Shader *shader;
     // Texture *texture;
 };
