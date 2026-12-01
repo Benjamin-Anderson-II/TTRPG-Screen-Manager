@@ -2,7 +2,7 @@
 
 #include <glad/gl.h>
 
-struct Shader1 {
+struct Shader {
     GLuint ProgramID;
     // name: string;
 };

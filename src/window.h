@@ -18,25 +18,23 @@
 // later when I innevitably want to change something about
 // the structure of the Window object.
 
-struct Window1 {
+struct Window {
     GLFWwindow *window;
     char name[256];
     GLuint rects_vao;
     // Start 'em off at 256, if I find that it needs to be
     // dynamic later, then I can make it dynamic later
     unsigned int num_rects;
-    Rectangle1 rectangles[256];
+    Rectangle rectangles[256];
     unsigned int num_shdrs;
-    Shader1 shaders[256];
+    Shader shaders[256];
     unsigned int num_txtrs;
     Texture textures[256];
-    // std::vector<Rectangle1*> rectangles;
-    // std::vector<Shader1*> shaders;
 };
 
 bool create_PCWin();
 bool create_GMWin();
 
-void render_window(Window1 *);
+void render_window(Window *);
 
-void destroy_window(Window1 *);
+void destroy_window(Window *);

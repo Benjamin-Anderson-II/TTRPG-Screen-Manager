@@ -3,15 +3,15 @@
 #include "window.h"
 
 struct ContextManager {
-    Window1 PCWin;
-    Window1 GMWin;
-    Window1 *activeWindow;
+    Window PCWin;
+    Window GMWin;
+    Window *activeWindow;
     bool shouldClose;
 };
 
 extern ContextManager win_state;
 
-static inline void activate_window(Window1 *win) {
+static inline void activate_window(Window *win) {
     glfwMakeContextCurrent(win->window);
     win_state.activeWindow = win;
 }
