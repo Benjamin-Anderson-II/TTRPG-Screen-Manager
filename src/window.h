@@ -4,8 +4,8 @@
 
 #include "types.h"
 #include "rectangle.h"
-#include "shader_catalog.h"
-#include "texture_catalog.h"
+#include "shader.h"
+#include "texture.h"
 
 #define WIN_DEFAULT_WIDTH  800
 #define WIN_DEFAULT_HEIGHT 600

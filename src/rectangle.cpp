@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include "rectangle.h"
 #include "log.h"
 

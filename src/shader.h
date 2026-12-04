@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+#include <string>
 #include "texture.h"
 
 //  TODO: Give rectangle the default shader on creation
@@ -20,4 +22,13 @@ struct Shader {
     static Shader create(const char name[name_size], const char *vertPath, const char *fragPath);
     bool use();
     bool bind_texture(Texture *tex);
+};
+
+struct ShaderCatalog {
+    std::map<std::string, Shader> shaders;
+    u32 num_shaders = 0;
+
+    Shader *get(std::string shader_name);
+    Shader *add_shader(Shader *shader);
+    Shader *add_shader(const char *name, const char *vertPath, const char *fragPath);
 };

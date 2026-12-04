@@ -1,3 +1,5 @@
+#include <glad/gl.h>
+
 #include <fstream>
 #include <sstream>
 #include <string.h>
@@ -94,4 +96,17 @@ bool Shader::use() {
 bool Shader::bind_texture(Texture *tex) {
     this->texture = tex;
     return true;
+}
+
+Shader *ShaderCatalog::get(std::string name) {
+    return &shaders[name];
+}
+Shader *ShaderCatalog::add_shader(Shader *shader) {
+    shaders.insert({ std::string(shader->name), *shader });
+    num_shaders++;
+    return shader;
+}
+Shader *ShaderCatalog::add_shader(const char *name, const char *vertPath, const char *fragPath){
+    Shader ret = Shader::create(name, vertPath, fragPath);
+    return ShaderCatalog::add_shader(&ret);
 }
