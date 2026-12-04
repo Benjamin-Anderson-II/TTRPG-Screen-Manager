@@ -1,10 +1,10 @@
 #include "texture.h"
 
+#include <string.h>
 #include <stb_image.h>
 #include "log.h"
-#include "state.h"
 
-bool create_texture(const char *path) {
+Texture Texture::create(const char name[Texture::name_size], const char *path) {
     u32 texture;
     glCreateTextures(GL_TEXTURE_2D, 1, &texture);
     glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
@@ -28,7 +28,7 @@ bool create_texture(const char *path) {
             break;
             default:
                 LOG_ERR("Texture has too few color channels: {}", numChannels);
-                return false;
+                return {};
             break;
         }
         glTextureStorage2D(texture, 1, internalFormat, width, height);
@@ -37,12 +37,13 @@ bool create_texture(const char *path) {
         glBindTextureUnit(0, texture);
     } else {
         LOG_ERR("Failed to load texture: {}", path);
-        return false;
+        return {};
     }
     stbi_image_free(data);
-    win_state.activeWindow->textures[win_state.activeWindow->num_txtrs++] = {
+    LOG_NOTE("NEW TEXTURE: id {}", texture);
+    Texture ret = {
         .id = texture,
     };
-    LOG_NOTE("NEW TEXTURE: id {}", texture);
-    return true;
+    memcpy(ret.name, name, Texture::name_size);
+    return ret;
 }

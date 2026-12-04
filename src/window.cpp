@@ -66,12 +66,11 @@ bool create_PCWin() {
     PCWin->shader_catalog.add_shader("window",
                                      "src/shaders/player_vertex.glsl",
                                      "src/shaders/player_fragment.glsl");
+    PCWin->texture_catalog.add_texture("container", "textures/container.jpg");
+    PCWin->texture_catalog.add_texture("hills", "textures/800x600_Wallpaper_Blue_Sky.png");
 
-    create_texture("textures/container.jpg");
-    create_texture("textures/800x600_Wallpaper_Blue_Sky.png");
-
-    PCWin->shader_catalog.get("player_background")->bind_texture(&PCWin->textures[0]);
-    PCWin->shader_catalog.get("window")->bind_texture(&PCWin->textures[1]);
+    PCWin->shader_catalog.get("player_background")->bind_texture(PCWin->texture_catalog.get("container"));
+    PCWin->shader_catalog.get("window")->bind_texture(PCWin->texture_catalog.get("hills"));
 
     PCWin->rectangles[0].bind_shader(PCWin->shader_catalog.get("player_background"));
 

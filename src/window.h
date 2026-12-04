@@ -4,8 +4,8 @@
 
 #include "types.h"
 #include "rectangle.h"
-#include "texture.h"
 #include "shader_catalog.h"
+#include "texture_catalog.h"
 
 #define WIN_DEFAULT_WIDTH  800
 #define WIN_DEFAULT_HEIGHT 600
@@ -17,10 +17,10 @@
 // the structure of the Window object.
 
 struct Window {
-    char      name[256];
-    Rect      rectangles[256];
-    Texture   textures[256];
-    ShaderCatalog shader_catalog;
+    char           name[256];
+    Rect           rectangles[256];
+    ShaderCatalog  shader_catalog;
+    TextureCatalog texture_catalog;
 
     SDL_Window    *window; // u32
     SDL_GLContext context; // u32
