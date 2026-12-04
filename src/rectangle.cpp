@@ -101,6 +101,9 @@ bool Rectangle::bind_shader(Shader *shader) {
     return true;
 }
 
+// @Speed: when there's more going on, check if this is slower than just having
+// p0 and p1 be uniform variables passed into the shaders, or some other alternative
+//  Currently, having it this way forces all of the rectangles to use dynamic GPU mem
 void Rectangle::change_pos(glm::vec2 p0, glm::vec2 p1) {
     this->p0 = p0;
     this->p1 = p1;
