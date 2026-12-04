@@ -12,6 +12,6 @@ struct ContextManager {
 extern ContextManager win_state;
 
 static inline void activate_window(Window *win) {
-    glfwMakeContextCurrent(win->window);
+    SDL_GL_MakeCurrent(win->window, win->context);
     win_state.activeWindow = win;
 }

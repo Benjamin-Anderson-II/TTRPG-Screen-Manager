@@ -1,4 +1,5 @@
 // Making sure everything is set up for other files
+#include <SDL_log.h>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
 #include "log.h"
@@ -10,6 +11,7 @@ ContextManager win_state;
 #include "window.h"
 #include "callbacks.h"
 #include "log.h"
+#include "input.h"
 
 #define PC_ONLY
 
@@ -22,11 +24,11 @@ bool init(){
     }
     LOG_NOTE("Log File Opened");
 
-    glfwSetErrorCallback(GLFWErrorCallback);
-    LOG_NOTE("Set GLFW Error Callback");
+    SDL_LogSetOutputFunction(SDL_ErrorCallback, nullptr);
+    LOG_NOTE("Set SDL Error Callback");
 
-    if(!glfwInit()){
-        LOG_FATAL("Failed to initialize GLFW");
+    if(SDL_Init(SDL_INIT_VIDEO) < 0){
+        LOG_FATAL("Failed to initialize SDL");
         return false;
     }
 
@@ -46,8 +48,8 @@ void destroy() {
     #ifndef PC_ONLY
     destroy_window(&win_state.GMWin);
     #endif
-    glfwTerminate();
-    LOG_NOTE("GLFW Terminated");
+    SDL_Quit();
+    LOG_NOTE("SDL Terminated");
     if(logFile.is_open())
         logFile.close();
 }
@@ -61,7 +63,7 @@ int main(int argc, const char *argv[]) {
         #ifndef PC_ONLY
         render_window(&win_state.GMWin);
         #endif
-        glfwPollEvents();
+        pollEvents();
     } while(!win_state.shouldClose);
 
     destroy();

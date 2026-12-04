@@ -2,8 +2,7 @@
 
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
-#define GLFW_INCLUDE_NONE
-#include <GLFW/glfw3.h>
+#include <SDL2/SDL.h>
 
 #include "shader.h"
 #include "rectangle.h"
@@ -19,7 +18,8 @@
 // the structure of the Window object.
 
 struct Window {
-    GLFWwindow *window;
+    SDL_Window *window;
+    SDL_GLContext context;
     char name[256];
     GLuint rects_vao;
     // Start 'em off at 256, if I find that it needs to be

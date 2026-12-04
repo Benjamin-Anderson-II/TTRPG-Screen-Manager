@@ -17,11 +17,7 @@ set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_X11 OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_WAYLAND ON CACHE BOOL "" FORCE)
 
-FetchContent_Declare(glfw
-    GIT_REPOSITORY https://github.com/glfw/glfw.git
-    GIT_TAG        d9d6f0f1f967807ffade6598ea9a631ebaf37a56 # 3.5.1
-    GIT_SHALLOW    TRUE
-)
+find_package(SDL2 REQUIRED)
 FetchContent_Declare(glad
     GIT_REPOSITORY https://github.com/dav1dde/glad.git
     GIT_TAG        73db193f853e2ee079bf3ca8a64aa2eaf6459043 # v2.0.8
@@ -33,12 +29,14 @@ FetchContent_Declare(stb
     GIT_TAG        4e9b368bfc071e97206ea5c6adba68dd0cbf8897 # Most recent [Nov. 7, 26]
     GIT_PROGRESS   TRUE
 )
-FetchContent_MakeAvailable(glfw glad stb)
+FetchContent_MakeAvailable(glad stb)
 
 glad_add_library(glad_gl_core_46 STATIC REPRODUCIBLE LOADER API gl:core=4.6)
 
 add_library(stb_image INTERFACE)
 target_include_directories(stb_image INTERFACE ${stb_SOURCE_DIR})
+
+include_directories(App ${SDL2_INCLUDE_dIRS})
 
 file(GLOB SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp"
@@ -53,6 +51,6 @@ add_executable(App
 
 target_link_libraries(App PRIVATE
     glad_gl_core_46
-    glfw
+    ${SDL2_LIBRARIES}
     stb_image
 )
