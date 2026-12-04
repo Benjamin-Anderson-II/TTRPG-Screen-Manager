@@ -5,7 +5,7 @@
 #include "state.h"
 
 bool create_texture(const char *path) {
-    GLuint texture;
+    u32 texture;
     glCreateTextures(GL_TEXTURE_2D, 1, &texture);
     glTextureParameteri(texture, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
     glTextureParameteri(texture, GL_TEXTURE_MAG_FILTER, GL_NEAREST);

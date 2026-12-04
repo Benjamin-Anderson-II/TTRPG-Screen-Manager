@@ -19,7 +19,7 @@ void _keyboardEvents(SDL_KeyboardEvent event) {
 void _mouse_down(SDL_MouseButtonEvent event) {
     Window *win = win_state.activeWindow;
     win->mouseDown = true;
-    win->rectangles[win->num_rects] = Rectangle::create(event.x / (float)win->width, 
+    win->rectangles[win->num_rects] = Rect::create(event.x / (float)win->width, 
                                                         (win->height - event.y) / (float)win->height,
                                                         0, 0);
     win->rectangles[win->num_rects].bind_shader(&win->shaders[0]);
@@ -35,12 +35,12 @@ void _mouse_up(SDL_MouseButtonEvent event) {
 void _mouse_move(SDL_MouseMotionEvent event) {
     Window *win = win_state.activeWindow;
     if(win->mouseDown){
-        Rectangle *rect = &win->rectangles[win->num_rects-1];
+        Rect *rect = &win->rectangles[win->num_rects-1];
         // x* =     x/(w/2)-1;
         // y* = (h-y)/(h/2)-1;   The (h-y) is to account for SDL having a different coord system
         float newX = event.x / ((float)win->width  / 2.) - 1;
         float newY = (win->height - event.y) / ((float)win->height / 2.) - 1;
-        rect->change_pos(rect->p0, glm::vec2(newX, newY));
+        rect->change_pos(rect->p0, vec2(newX, newY));
     }
 }
 

@@ -1,8 +1,6 @@
 #pragma once
 
-#include <glad/gl.h>
-#include <glm/vec2.hpp>
-
+#include "types.h"
 #include "shader.h"
 
 /* A default Rectangle has points at:
@@ -10,20 +8,18 @@
  *   -1,  1,
  *    1, -1,
  *    1,  1, }
- * 
- * The transform describes how different it is from that and in what ways
  */
-struct Rectangle {
+struct Rect {
     /* Member Variables */
-    GLuint vbo;
-    glm::vec2 p0, p1;
+    u32    vbo;
+    vec2   p0;
+    vec2   p1;
     Shader *shader;
-    // Texture *texture;
 
     /* Member Functions */
-    static Rectangle create(float x=0, float y=0, float w=1, float h=1);
+    static Rect create(f32 x=0, f32 y=0, f32 w=1, f32 h=1);
     bool draw();
-    void change_pos(glm::vec2 p0, glm::vec2 p1);
+    void change_pos(vec2 p0, vec2 p1);
     bool bind_shader(Shader *shader);
     void destroy();
 };

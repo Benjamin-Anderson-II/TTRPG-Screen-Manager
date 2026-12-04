@@ -1,7 +1,6 @@
 #pragma once
 
 #include "texture.h"
-#include <glad/gl.h>
 
 // TODO: Implement Shader Library
 //  - For now, just a hashmap with with filename as the key should suffice
@@ -16,7 +15,7 @@
 //        in the GM and PC windows
 
 struct Shader {
-    GLuint ProgramID;
+    u32     ProgramID;
     Texture *texture;
     // name: string;
     bool use();

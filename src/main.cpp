@@ -1,21 +1,25 @@
 // Making sure everything is set up for other files
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
+#define GLAD_GL_IMPLEMENTATION
+#include <glad/gl.h>
+
 #include <SDL3/SDL_log.h>
 #include <SDL3/SDL_video.h>
 #include <SDL3/SDL_init.h>
+
 #include "log.h"
 #include "state.h"
-
-std::ofstream logFile;
-ContextManager win_state;
-
 #include "window.h"
 #include "callbacks.h"
 #include "log.h"
 #include "input.h"
 
 #define PC_ONLY
+
+std::ofstream logFile;
+ContextManager win_state;
+
 
 bool init(){
     // Log File Stuff

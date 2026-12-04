@@ -1,8 +1,10 @@
 #pragma once
 #include <glad/gl.h>
 
+#include "types.h"
+
 struct Texture {
-    GLuint id;
+    u32 id;
     // name: string
 };
 

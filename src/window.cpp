@@ -6,10 +6,9 @@
 #include "texture.h"
 
 #include <SDL3/SDL_video.h>
-#include <glad/gl.h>
 #include <stb_image.h>
 
-#include <cstring>
+#include <cstring> // for memcpy
 
 bool _createWin(Window *win, const char winName[256]) {
     SDL_Window *window = SDL_CreateWindow(winName,
@@ -29,8 +28,8 @@ bool _createWin(Window *win, const char winName[256]) {
 
     glCreateVertexArrays(1, &win->rects_vao);
     glBindVertexArray(win->rects_vao);
-    GLuint ebo;
-    GLuint indicies[6] = { 0,1,2, 3,2,1 };
+    u32 ebo;
+    u32 indicies[6] = { 0,1,2, 3,2,1 };
     glCreateBuffers(1, &ebo);
     glNamedBufferStorage(ebo, sizeof(indicies), indicies, 0);
     glVertexArrayElementBuffer(win->rects_vao, ebo);
@@ -40,7 +39,7 @@ bool _createWin(Window *win, const char winName[256]) {
 
     win->window = window;
     win->context = context;
-    win->rectangles[0] = Rectangle::create();
+    win->rectangles[0] = Rect::create();
     win->num_rects = 1;
     win->width = WIN_DEFAULT_WIDTH;
     win->height = WIN_DEFAULT_HEIGHT;
@@ -70,11 +69,11 @@ bool create_PCWin() {
 
     PCWin->rectangles[0].bind_shader(&PCWin->shaders[0]);
 
-    PCWin->rectangles[1] = Rectangle::create(.25, .25, .5, .5);
+    PCWin->rectangles[1] = Rect::create(.25, .25, .5, .5);
     PCWin->rectangles[1].bind_shader(&PCWin->shaders[1]);
     PCWin->num_rects++;
 
-    PCWin->rectangles[2] = Rectangle::create(.375, .375, .25, .25);
+    PCWin->rectangles[2] = Rect::create(.375, .375, .25, .25);
     PCWin->rectangles[2].bind_shader(&PCWin->shaders[2]);
     PCWin->num_rects++;
     return true;

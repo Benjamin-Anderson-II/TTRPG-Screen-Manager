@@ -3,6 +3,7 @@
 #include <iostream>
 #include <fstream>
 #include <format>
+#include "types.h"
 
 #define LOG_TYPE_ERROR       0
 #define LOG_TYPE_NOTE        1
@@ -17,7 +18,7 @@ extern std::ofstream logFile;
 #define LOG_FATAL(msg, ...) log_message_explicit(LOG_TYPE_FATAL_ERROR, __FILE_NAME__, __func__, msg, ##__VA_ARGS__)
 
 template <typename... Args>
-void log_message_explicit(int type, const char *file, const char *func, std::format_string<Args...> fmt, Args&&... args) {
+void log_message_explicit(i32 type, const char *file, const char *func, std::format_string<Args...> fmt, Args&&... args) {
     std::string msg = std::format(fmt, std::forward<Args>(args)...);
     if(logFile.is_open()) {
         switch(type) {

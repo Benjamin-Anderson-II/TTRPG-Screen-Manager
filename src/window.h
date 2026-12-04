@@ -1,9 +1,8 @@
 #pragma once
 
-#define GLAD_GL_IMPLEMENTATION
-#include <glad/gl.h>
 #include <SDL3/SDL_video.h>
 
+#include "types.h"
 #include "shader.h"
 #include "rectangle.h"
 #include "texture.h"
@@ -20,15 +19,15 @@
 struct Window {
     SDL_Window    *window;
     SDL_GLContext context;
-    GLuint        rects_vao = 0;
-    GLuint        num_shdrs = 0;
-    GLuint        num_rects = 0;
-    GLuint        num_txtrs = 0;
-    GLuint        width, height;
-    bool          mouseDown;
+    u32  rects_vao = 0;
+    u32  num_shdrs = 0;
+    u32  num_rects = 0;
+    u32  num_txtrs = 0;
+    u32  width, height;
+    bool mouseDown;
 
     char      name[256];
-    Rectangle rectangles[256];
+    Rect rectangles[256];
     Shader    shaders[256];
     Texture   textures[256];
 };

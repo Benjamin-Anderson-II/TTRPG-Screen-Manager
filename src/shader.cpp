@@ -2,7 +2,6 @@
 #include <sstream>
 
 #include "shader.h"
-#include "glad/gl.h"
 #include "log.h"
 #include "state.h"
 
@@ -20,16 +19,16 @@ std::string _readFile2String(const char *fname) {
     return ss.str();
 }
 
-GLuint _createShader(const char *path, GLenum type) {
+u32 _createShader(const char *path, GLenum type) {
     std::string str_src = _readFile2String(path);
     const char *src = str_src.c_str();
-    GLuint shader = glCreateShader(type);
+    u32 shader = glCreateShader(type);
     glShaderSource(shader, 1, &src, nullptr);
     glCompileShader(shader);
     int success;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     if(!success) {
-        GLint maxLength = 0;
+        i32 maxLength = 0;
         glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &maxLength);
 
         // maxLength includes the null terminator
@@ -51,14 +50,14 @@ GLuint _createShader(const char *path, GLenum type) {
 }
 
 bool create_shader(const char *vertPath, const char *fragPath) {
-    GLuint vertex_shader = _createShader(vertPath, GL_VERTEX_SHADER);
+    u32 vertex_shader = _createShader(vertPath, GL_VERTEX_SHADER);
     if(!vertex_shader)
         return false;
-    GLuint fragment_shader = _createShader(fragPath, GL_FRAGMENT_SHADER);
+    u32 fragment_shader = _createShader(fragPath, GL_FRAGMENT_SHADER);
     if(!fragment_shader)
         return false;
 
-    GLuint program = glCreateProgram();
+    u32 program = glCreateProgram();
     glAttachShader(program, vertex_shader);
     glAttachShader(program, fragment_shader);
     glLinkProgram(program);
