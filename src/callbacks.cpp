@@ -8,5 +8,5 @@ void SDL_ErrorCallback(void *userdata, int category, SDL_LogPriority prio, const
 }
 
 void GL_DebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userProgram){
-    LOG_NOTE("OpenGL Debug Message:\n -- {}", message);
+    LOG_ERR("OpenGL Debug Message:\n -- {}", message);
 }
