@@ -25,20 +25,25 @@ std::string _readFile2String(std::string fname) {
 
 // params are given on the bounds [0,1], but NDC is [-1,1], 
 // so we need to transform them
-bool create_rect(float x, float y, float w, float h) {
-    // Should just work. I didn't really do the math for it
-    glm::mat3 transform = {{ w,   0,   x*2-1 },
-                           { 0,   h,   y*2-1 },
-                           { 0,   0,   1     }};
+Rectangle Rectangle::create(float x, float y, float w, float h) {
+    x = x*2-1;
+    y = y*2-1;
+    w *= 2;
+    h *= 2;
     Window *activeWin = win_state.activeWindow;
     GLuint vao = activeWin->rects_vao;
     GLuint vbo;
+    // @Correctness: if a rectangle is removed from the array, the num_rects
+    // value will decrement. Then, the next rectangle to be created will overwrite
+    // the last one in the array
     GLuint bindingIdx = activeWin->num_rects;
+    glm::vec2 p0 = {x, y};
+    glm::vec2 p1 = {x+w, y+h};
     glCreateBuffers(1, &vbo);
-    float vertices[16] = { -1, -1,  0,  0,
-                            1, -1,  1,  0,
-                           -1,  1,  0,  1,
-                            1,  1,  1,  1, };
+    float vertices[16] = { p0.x,  p0.y,  0,  0,
+                           p1.x,  p0.y,  1,  0,
+                           p0.x,  p1.y,  0,  1,
+                           p1.x,  p1.y,  1,  1, };
     // bind vbo to vao
     glNamedBufferStorage(vbo, sizeof(vertices), vertices, 0);
     glVertexArrayVertexBuffer(vao, bindingIdx, vbo, 0, 4*sizeof(float));
@@ -54,31 +59,29 @@ bool create_rect(float x, float y, float w, float h) {
     glVertexArrayAttribFormat(vao, 1, 2, GL_FLOAT, GL_TRUE, 2*sizeof(float));
     glEnableVertexArrayAttrib(vao, 1);
 
-    Rectangle rect = {
+    LOG_NOTE("NEW RECTANGLE: vbo {}", vbo);
+
+    return {
         .vbo = vbo,
-        .bind_idx = bindingIdx,
-        .transform = transform,
+        .p0 = p0,
+        .p1 = p1,
         .shader = nullptr,
     };
-
-    activeWin->rectangles[activeWin->num_rects++] = rect;
-    LOG_NOTE("Created Rectangle {}: vbo {}", activeWin->num_rects-1, vbo);
-
-    return true;
 }
 
-bool draw_rect(Rectangle *rect) {
-    if(rect->shader)
-        glUseProgram(rect->shader->ProgramID);
-    glBindBuffer(GL_ARRAY_BUFFER, rect->vbo);
+bool Rectangle::draw() {
+    if(!this->shader) {
+        LOG_ERR("Rectangle w/ vbo {} has no bound shader", this->vbo);
+        return false;
+    }
+    this->shader->use();
+    glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
     glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(float)*4,nullptr);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
     return true;
 }
 
-void bind_shader_to_rect(Rectangle *rect, Shader *shader) {
-    rect->shader = shader;
-    glUseProgram(shader->ProgramID);
-    GLint loc = glGetUniformLocation(shader->ProgramID, "transMat");
-    glUniformMatrix3fv(loc, 1, GL_FALSE, glm::value_ptr(rect->transform));
+bool Rectangle::bind_shader(Shader *shader) {
+    this->shader = shader;
+    return true;
 }
