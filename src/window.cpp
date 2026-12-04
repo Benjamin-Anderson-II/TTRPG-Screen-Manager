@@ -5,8 +5,7 @@
 #include "state.h"
 #include "texture.h"
 
-#include <SDL2/SDL.h>
-#include <SDL_video.h>
+#include <SDL3/SDL_video.h>
 #include <glad/gl.h>
 #include <stb_image.h>
 
@@ -14,7 +13,6 @@
 
 bool _createWin(Window *win, const char winName[256]) {
     SDL_Window *window = SDL_CreateWindow(winName,
-                                          0,                 0,
                                           WIN_DEFAULT_WIDTH, WIN_DEFAULT_HEIGHT,
                                           SDL_WINDOW_OPENGL);
     if(!window) return false;
@@ -91,7 +89,7 @@ void render_window(Window *win) {
 
 void destroy_window(Window *win) {
     if(win->context)
-        SDL_GL_DeleteContext(win->context);
+        SDL_GL_DestroyContext(win->context);
     if(win->window)
         SDL_DestroyWindow(win->window);
     if(win->rects_vao)

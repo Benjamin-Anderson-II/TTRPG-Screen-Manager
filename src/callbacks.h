@@ -1,6 +1,6 @@
 #pragma once
 
-#include <SDL_log.h>
+#include <SDL3/SDL_log.h>
 #include <glad/gl.h>
 
 void SDL_ErrorCallback(void *userdata, int category, SDL_LogPriority prio, const char* msg);

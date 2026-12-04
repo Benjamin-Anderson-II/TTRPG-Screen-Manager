@@ -1,7 +1,6 @@
 #include "callbacks.h"
 #include "glad/gl.h"
 #include "log.h"
-#include <SDL_log.h>
 
 void SDL_ErrorCallback(void *userdata, int category, SDL_LogPriority prio, const char* msg) {
     if(prio == SDL_LOG_PRIORITY_ERROR || prio == SDL_LOG_PRIORITY_CRITICAL)

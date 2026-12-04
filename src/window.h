@@ -2,7 +2,7 @@
 
 #define GLAD_GL_IMPLEMENTATION
 #include <glad/gl.h>
-#include <SDL2/SDL.h>
+#include <SDL3/SDL_video.h>
 
 #include "shader.h"
 #include "rectangle.h"
@@ -18,7 +18,7 @@
 // the structure of the Window object.
 
 struct Window {
-    SDL_Window *window;
+    SDL_Window   *window;
     SDL_GLContext context;
     char name[256];
     GLuint rects_vao;

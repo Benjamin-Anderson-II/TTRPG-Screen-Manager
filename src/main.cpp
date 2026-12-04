@@ -1,7 +1,9 @@
 // Making sure everything is set up for other files
-#include <SDL_log.h>
 #define STB_IMAGE_IMPLEMENTATION
 #include <stb_image.h>
+#include <SDL3/SDL_log.h>
+#include <SDL3/SDL_video.h>
+#include <SDL3/SDL_init.h>
 #include "log.h"
 #include "state.h"
 
@@ -24,10 +26,10 @@ bool init(){
     }
     LOG_NOTE("Log File Opened");
 
-    SDL_LogSetOutputFunction(SDL_ErrorCallback, nullptr);
+    SDL_SetLogOutputFunction(SDL_ErrorCallback, nullptr);
     LOG_NOTE("Set SDL Error Callback");
 
-    if(SDL_Init(SDL_INIT_VIDEO) < 0){
+    if(!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS)){
         LOG_FATAL("Failed to initialize SDL");
         return false;
     }

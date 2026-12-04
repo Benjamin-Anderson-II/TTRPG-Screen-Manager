@@ -1,19 +1,19 @@
 #include "input.h"
 #include "state.h"
-#include <SDL_events.h>
-#include <SDL_keycode.h>
+#include <SDL3/SDL_events.h>
+#include <SDL3/SDL_keycode.h>
 
 void pollEvents() {
     SDL_Event event;
     while(SDL_PollEvent(&event)) {
-        if(event.type == SDL_KEYDOWN) {
-            switch(event.key.keysym.sym) {
+        if(event.type == SDL_EVENT_KEY_DOWN) {
+            switch(event.key.key) {
                 case SDLK_ESCAPE:
                 win_state.shouldClose = true;
                 break;
                 default: break;
             }
-        } else if(event.type == SDL_QUIT)
+        } else if(event.type == SDL_EVENT_QUIT)
             win_state.shouldClose = true;
     }
 }
