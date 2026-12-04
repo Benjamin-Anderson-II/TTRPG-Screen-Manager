@@ -57,24 +57,30 @@ bool create_PCWin() {
         return false;
     }
 
-    create_shader("src/shaders/player_vertex.glsl", "src/shaders/player_fragment.glsl");
-    create_shader("src/shaders/rectangle_default_vertex.glsl", "src/shaders/rectangle_default_fragment.glsl");
-    create_shader("src/shaders/player_vertex.glsl", "src/shaders/player_fragment.glsl");
+    PCWin->shader_catalog.add_shader("player_background",
+                                     "src/shaders/player_vertex.glsl",
+                                     "src/shaders/player_fragment.glsl");
+    PCWin->shader_catalog.add_shader("default",
+                                     "src/shaders/rectangle_default_vertex.glsl",
+                                     "src/shaders/rectangle_default_fragment.glsl");
+    PCWin->shader_catalog.add_shader("window",
+                                     "src/shaders/player_vertex.glsl",
+                                     "src/shaders/player_fragment.glsl");
 
     create_texture("textures/container.jpg");
     create_texture("textures/800x600_Wallpaper_Blue_Sky.png");
 
-    PCWin->shaders[0].bind_texture(&PCWin->textures[0]);
-    PCWin->shaders[2].bind_texture(&PCWin->textures[1]);
+    PCWin->shader_catalog.get("player_background")->bind_texture(&PCWin->textures[0]);
+    PCWin->shader_catalog.get("window")->bind_texture(&PCWin->textures[1]);
 
-    PCWin->rectangles[0].bind_shader(&PCWin->shaders[0]);
+    PCWin->rectangles[0].bind_shader(PCWin->shader_catalog.get("player_background"));
 
     PCWin->rectangles[1] = Rect::create(.25, .25, .5, .5);
-    PCWin->rectangles[1].bind_shader(&PCWin->shaders[1]);
+    PCWin->rectangles[1].bind_shader(PCWin->shader_catalog.get("default"));
     PCWin->num_rects++;
 
     PCWin->rectangles[2] = Rect::create(.375, .375, .25, .25);
-    PCWin->rectangles[2].bind_shader(&PCWin->shaders[2]);
+    PCWin->rectangles[2].bind_shader(PCWin->shader_catalog.get("window"));
     PCWin->num_rects++;
     return true;
 }
@@ -84,8 +90,10 @@ bool create_GMWin() {
     _createWin(GMWin, "Game Master");
     if(GMWin->window == 0)
         return false;
-    create_shader("src/shaders/rectangle_default_vertex.glsl", "src/shaders/rectangle_default_fragment.glsl");
-    GMWin->rectangles[0].bind_shader(&win_state.GMWin.shaders[0]);
+    GMWin->shader_catalog.add_shader("game_master_background",
+                                     "src/shaders/player_vertex.glsl",
+                                     "src/shaders/player_fragment.glsl");
+    GMWin->rectangles[0].bind_shader(GMWin->shader_catalog.get("game_master_background"));
     return true;
 }
 

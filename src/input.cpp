@@ -22,7 +22,7 @@ void _mouse_down(SDL_MouseButtonEvent event) {
     win->rectangles[win->num_rects] = Rect::create(event.x / (float)win->width, 
                                                         (win->height - event.y) / (float)win->height,
                                                         0, 0);
-    win->rectangles[win->num_rects].bind_shader(&win->shaders[0]);
+    win->rectangles[win->num_rects].bind_shader(win->shader_catalog.get("window"));
     win->num_rects++;
 }
 void _mouse_up(SDL_MouseButtonEvent event) {

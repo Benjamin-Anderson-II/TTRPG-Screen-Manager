@@ -3,9 +3,9 @@
 #include <SDL3/SDL_video.h>
 
 #include "types.h"
-#include "shader.h"
 #include "rectangle.h"
 #include "texture.h"
+#include "shader_catalog.h"
 
 #define WIN_DEFAULT_WIDTH  800
 #define WIN_DEFAULT_HEIGHT 600
@@ -17,19 +17,19 @@
 // the structure of the Window object.
 
 struct Window {
-    SDL_Window    *window;
-    SDL_GLContext context;
+    char      name[256];
+    Rect      rectangles[256];
+    Texture   textures[256];
+    ShaderCatalog shader_catalog;
+
+    SDL_Window    *window; // u32
+    SDL_GLContext context; // u32
     u32  rects_vao = 0;
     u32  num_shdrs = 0;
     u32  num_rects = 0;
     u32  num_txtrs = 0;
     u32  width, height;
     bool mouseDown;
-
-    char      name[256];
-    Rect rectangles[256];
-    Shader    shaders[256];
-    Texture   textures[256];
 };
 
 bool create_PCWin();

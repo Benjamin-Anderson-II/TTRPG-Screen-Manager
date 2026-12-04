@@ -1,9 +1,9 @@
 #include <fstream>
 #include <sstream>
+#include <string.h>
 
 #include "shader.h"
 #include "log.h"
-#include "state.h"
 
 std::string _readFile2String(const char *fname) {
     std::ifstream file(fname);
@@ -49,13 +49,13 @@ u32 _createShader(const char *path, GLenum type) {
     return shader;
 }
 
-bool create_shader(const char *vertPath, const char *fragPath) {
+Shader Shader::create(const char name[Shader::name_size], const char *vertPath, const char *fragPath) {
     u32 vertex_shader = _createShader(vertPath, GL_VERTEX_SHADER);
     if(!vertex_shader)
-        return false;
+        return {};
     u32 fragment_shader = _createShader(fragPath, GL_FRAGMENT_SHADER);
     if(!fragment_shader)
-        return false;
+        return {};
 
     u32 program = glCreateProgram();
     glAttachShader(program, vertex_shader);
@@ -66,11 +66,12 @@ bool create_shader(const char *vertPath, const char *fragPath) {
     glDetachShader(program, vertex_shader);
     glDetachShader(program, fragment_shader);
 
-    win_state.activeWindow->shaders[win_state.activeWindow->num_shdrs++] = {
+    Shader ret = {
         .ProgramID = program,
+        .texture = nullptr,
     };
-
-    return true;
+    memcpy(ret.name, name, Shader::name_size);
+    return ret;
 }
 
 bool Shader::use() {
