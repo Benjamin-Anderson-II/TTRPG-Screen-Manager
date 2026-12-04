@@ -40,8 +40,10 @@ bool _createWin(Window *win, const char winName[256]) {
 
     win->window = window;
     win->context = context;
-    win->rectangles[win->num_rects] = Rectangle::create();
-    win->num_rects++;
+    win->rectangles[0] = Rectangle::create();
+    win->num_rects = 1;
+    win->width = WIN_DEFAULT_WIDTH;
+    win->height = WIN_DEFAULT_HEIGHT;
     memcpy(win->name, winName, 256);
 
     return true;
@@ -55,14 +57,25 @@ bool create_PCWin() {
         LOG_ERR("PCWin->window is 0");
         return false;
     }
+
     create_shader("src/shaders/player_vertex.glsl", "src/shaders/player_fragment.glsl");
-    PCWin->rectangles[0].bind_shader(&PCWin->shaders[0]);
+    create_shader("src/shaders/rectangle_default_vertex.glsl", "src/shaders/rectangle_default_fragment.glsl");
+    create_shader("src/shaders/player_vertex.glsl", "src/shaders/player_fragment.glsl");
+
     create_texture("textures/container.jpg");
+    create_texture("textures/800x600_Wallpaper_Blue_Sky.png");
+
+    PCWin->shaders[0].bind_texture(&PCWin->textures[0]);
+    PCWin->shaders[2].bind_texture(&PCWin->textures[1]);
+
+    PCWin->rectangles[0].bind_shader(&PCWin->shaders[0]);
 
     PCWin->rectangles[1] = Rectangle::create(.25, .25, .5, .5);
-    create_shader("src/shaders/rectangle_default_vertex.glsl", "src/shaders/rectangle_default_fragment.glsl");
     PCWin->rectangles[1].bind_shader(&PCWin->shaders[1]);
-    LOG_NOTE("Created Rectangle {}: vbo {}", PCWin->num_rects, PCWin->rectangles[PCWin->num_rects].vbo);
+    PCWin->num_rects++;
+
+    PCWin->rectangles[2] = Rectangle::create(.375, .375, .25, .25);
+    PCWin->rectangles[2].bind_shader(&PCWin->shaders[2]);
     PCWin->num_rects++;
     return true;
 }

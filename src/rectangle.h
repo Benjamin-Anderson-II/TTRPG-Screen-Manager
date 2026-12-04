@@ -23,5 +23,7 @@ struct Rectangle {
     /* Member Functions */
     static Rectangle create(float x=0, float y=0, float w=1, float h=1);
     bool draw();
+    void change_pos(glm::vec2 p0, glm::vec2 p1);
     bool bind_shader(Shader *shader);
+    void destroy();
 };

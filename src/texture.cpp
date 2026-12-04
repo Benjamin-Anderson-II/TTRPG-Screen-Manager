@@ -40,8 +40,9 @@ bool create_texture(const char *path) {
         return false;
     }
     stbi_image_free(data);
-    win_state.PCWin.textures[win_state.PCWin.num_txtrs++] = {
+    win_state.activeWindow->textures[win_state.activeWindow->num_txtrs++] = {
         .id = texture,
     };
+    LOG_NOTE("NEW TEXTURE: id {}", texture);
     return true;
 }

@@ -73,3 +73,25 @@ bool create_shader(const char *vertPath, const char *fragPath) {
 
     return true;
 }
+
+bool Shader::use() {
+    if(this->ProgramID == 0) {
+        LOG_ERR("Shader Program ID is 0");
+        return false;
+    }
+    // @Correctness: This will always bind textures to unit 0,
+    // as such it cannot account for multiple textures in a shader
+    if(this->texture)
+        glBindTextureUnit(0, this->texture->id);
+    glUseProgram(this->ProgramID);
+    GLenum err = glGetError();
+    if(err != GL_NO_ERROR) {
+        fprintf(stderr, "ERROR IN SHADER USE: %d\n", err);
+    }
+    return true;
+}
+
+bool Shader::bind_texture(Texture *tex) {
+    this->texture = tex;
+    return true;
+}

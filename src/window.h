@@ -18,18 +18,19 @@
 // the structure of the Window object.
 
 struct Window {
-    SDL_Window   *window;
+    SDL_Window    *window;
     SDL_GLContext context;
-    char name[256];
-    GLuint rects_vao;
-    // Start 'em off at 256, if I find that it needs to be
-    // dynamic later, then I can make it dynamic later
-    unsigned int num_rects;
+    GLuint        rects_vao = 0;
+    GLuint        num_shdrs = 0;
+    GLuint        num_rects = 0;
+    GLuint        num_txtrs = 0;
+    GLuint        width, height;
+    bool          mouseDown;
+
+    char      name[256];
     Rectangle rectangles[256];
-    unsigned int num_shdrs;
-    Shader shaders[256];
-    unsigned int num_txtrs;
-    Texture textures[256];
+    Shader    shaders[256];
+    Texture   textures[256];
 };
 
 bool create_PCWin();
