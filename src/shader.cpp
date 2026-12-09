@@ -78,7 +78,7 @@ Shader Shader::create(const char name[Shader::name_size], const char *vertPath, 
 
 bool Shader::use() {
     if(this->ProgramID == 0) {
-        LOG_ERR("Shader Program ID is 0");
+        LOG_ERR("Shader {}: Program ID is 0", this->name);
         return false;
     }
     // @Correctness: This will always bind textures to unit 0,
@@ -97,6 +97,8 @@ bool Shader::bind_texture(Texture *tex) {
     this->texture = tex;
     return true;
 }
+
+/* SHADER CATALOG CODE */
 
 Shader *ShaderCatalog::get(std::string name) {
     return &shaders[name];

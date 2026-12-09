@@ -30,6 +30,9 @@ struct Window {
     u32  num_txtrs = 0;
     u32  width, height;
     bool mouseDown;
+
+    Rect *add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader);
+    // bool add_button(f32 x, f32 y, f32 w, f32 h);
 };
 
 bool create_PCWin();

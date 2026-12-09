@@ -37,12 +37,15 @@ bool _createWin(Window *win, const char winName[256]) {
     glDrawBuffer(GL_BACK);
     glClearColor(1,0,0,1);
 
+
     win->window = window;
     win->context = context;
-    win->rectangles[0] = Rect::create();
-    win->num_rects = 1;
+    win->shader_catalog.add_shader("default",
+                                   "src/shaders/rectangle_default_vertex.glsl",
+                                   "src/shaders/rectangle_default_fragment.glsl");
     win->width = WIN_DEFAULT_WIDTH;
     win->height = WIN_DEFAULT_HEIGHT;
+    win->add_rect(0, 0, win->width, win->height, nullptr);
     memcpy(win->name, winName, 256);
 
     return true;
@@ -52,35 +55,30 @@ bool create_PCWin() {
     Window *PCWin = &win_state.PCWin;
     win_state.activeWindow = PCWin;
     _createWin(PCWin, "Player");
-    if(PCWin->window == 0) {
-        LOG_ERR("PCWin->window is 0");
+    if(PCWin->window == 0 || PCWin->context == 0) {
+        LOG_ERR("Could not initialize PCWin OpenGL Context");
         return false;
     }
 
     PCWin->shader_catalog.add_shader("player_background",
                                      "src/shaders/player_vertex.glsl",
                                      "src/shaders/player_fragment.glsl");
-    PCWin->shader_catalog.add_shader("default",
-                                     "src/shaders/rectangle_default_vertex.glsl",
-                                     "src/shaders/rectangle_default_fragment.glsl");
     PCWin->shader_catalog.add_shader("window",
                                      "src/shaders/player_vertex.glsl",
                                      "src/shaders/player_fragment.glsl");
     PCWin->texture_catalog.add_texture("container", "textures/container.jpg");
-    PCWin->texture_catalog.add_texture("hills", "textures/800x600_Wallpaper_Blue_Sky.png");
+    PCWin->texture_catalog.add_texture("hills",     "textures/800x600_Wallpaper_Blue_Sky.png");
 
     PCWin->shader_catalog.get("player_background")->bind_texture(PCWin->texture_catalog.get("container"));
-    PCWin->shader_catalog.get("window")->bind_texture(PCWin->texture_catalog.get("hills"));
+    PCWin->shader_catalog.get("window")           ->bind_texture(PCWin->texture_catalog.get("hills"));
 
     PCWin->rectangles[0].bind_shader(PCWin->shader_catalog.get("player_background"));
 
-    PCWin->rectangles[1] = Rect::create(.25, .25, .5, .5);
-    PCWin->rectangles[1].bind_shader(PCWin->shader_catalog.get("default"));
-    PCWin->num_rects++;
+    PCWin->add_rect(200, 150, 400, 300, nullptr);
+    PCWin->add_rect(300, 225, 200, 150, PCWin->shader_catalog.get("window"));
 
-    PCWin->rectangles[2] = Rect::create(.375, .375, .25, .25);
-    PCWin->rectangles[2].bind_shader(PCWin->shader_catalog.get("window"));
-    PCWin->num_rects++;
+    /* Buttons will go here */
+
     return true;
 }
 bool create_GMWin() {
@@ -89,11 +87,18 @@ bool create_GMWin() {
     _createWin(GMWin, "Game Master");
     if(GMWin->window == 0)
         return false;
-    GMWin->shader_catalog.add_shader("game_master_background",
-                                     "src/shaders/player_vertex.glsl",
-                                     "src/shaders/player_fragment.glsl");
-    GMWin->rectangles[0].bind_shader(GMWin->shader_catalog.get("game_master_background"));
     return true;
+}
+
+Rect* Window::add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader) {
+    if(num_rects >= 256) return {};
+    f32 newX, newY, newW, newH;
+    newX = (float)x / (float) this->width;
+    newY = (float)y / (float) this->height;
+    newW = (float)w / (float) this->width;
+    newH = (float)h / (float) this->height;
+    rectangles[num_rects++] = Rect::create((void *)this, newX, newY, newW, newH, shader);
+    return &rectangles[num_rects-1];
 }
 
 void render_window(Window *win) {

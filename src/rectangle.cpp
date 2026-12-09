@@ -2,25 +2,25 @@
 
 #include "rectangle.h"
 #include "log.h"
-
-#include "state.h"
+#include "window.h"
 
 // @Feature: I want the user to be able to specify which vbo flags they want
 // when creating a rectangle (mostly whether it should have dynamic or static storage)
-Rect Rect::create(f32 x, f32 y, f32 w, f32 h) {
+Rect Rect::create(void *window, f32 x, f32 y, f32 w, f32 h, Shader *shader) {
     // params are given on the bounds [0,1], but NDC is [-1,1], 
     // so we need to transform them
     x = x*2-1;
     y = y*2-1;
     w *= 2;
     h *= 2;
-    Window *activeWin = win_state.activeWindow;
-    u32 vao = activeWin->rects_vao;
+    Window *win = (Window *)window;
+    u32 vao = win->rects_vao;
     u32 vbo;
-    // @Correctness: if a rectangle is removed from the array, the num_rects
-    // value will decrement. Then, the next rectangle to be created will overwrite
-    // the last one in the array
-    u32 bindingIdx = activeWin->num_rects;
+    Shader *bound_shader = shader;
+    // @Correctness: if a rectangle is removed from the middle of the array, num_rects
+    // will decrement. Then, the next rectangle to be created will overwrite the last 
+    // rectangle in the array
+    u32 bindingIdx = win->num_rects;
     vec2 p0 = {x, y};
     vec2 p1 = {x+w, y+h};
 
@@ -58,11 +58,22 @@ Rect Rect::create(f32 x, f32 y, f32 w, f32 h) {
 
     LOG_NOTE("NEW RECTANGLE: vbo {}", vbo);
 
+    if(bound_shader == nullptr) {
+        if(win->shader_catalog.shaders.count("default") != 0) {
+            bound_shader = &win->shader_catalog.shaders.at("default");
+        } else {
+            LOG_ERR("No Default Shader to Bind!");
+            return {};
+        }
+    } else {
+        bound_shader = shader;
+    }
+
     return {
-        .vbo = vbo,
-        .p0 = p0,
-        .p1 = p1,
-        .shader = nullptr,
+        .vbo    = vbo,
+        .p0     = p0,
+        .p1     = p1,
+        .shader = bound_shader,
     };
 }
 
@@ -85,7 +96,7 @@ bool Rect::bind_shader(Shader *shader) {
 
 // @Speed: when there's more going on, check if this is slower than just having
 // p0 and p1 be uniform variables passed into the shaders, or some other alternative
-//  Currently, having it this way forces all of the rectangles to use dynamic GPU mem
+//  Currently, having it this way forces all of the rectangles to use dynamic GPU memory
 void Rect::change_pos(vec2 p0, vec2 p1) {
     this->p0 = p0;
     this->p1 = p1;

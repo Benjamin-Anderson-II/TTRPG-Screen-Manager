@@ -19,11 +19,7 @@ void _keyboardEvents(SDL_KeyboardEvent event) {
 void _mouse_down(SDL_MouseButtonEvent event) {
     Window *win = win_state.activeWindow;
     win->mouseDown = true;
-    win->rectangles[win->num_rects] = Rect::create(event.x / (float)win->width, 
-                                                        (win->height - event.y) / (float)win->height,
-                                                        0, 0);
-    win->rectangles[win->num_rects].bind_shader(win->shader_catalog.get("window"));
-    win->num_rects++;
+    win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
 }
 void _mouse_up(SDL_MouseButtonEvent event) {
     Window *win = win_state.activeWindow;
