@@ -53,12 +53,13 @@ Texture Texture::create(const char name[Texture::name_size], const char *path) {
 Texture *TextureCatalog::get(std::string name) {
     return &textures[name];
 }
-Texture *TextureCatalog::add_texture(Texture *texture) {
+bool TextureCatalog::add_texture(Texture *texture) {
     textures.insert({ std::string(texture->name), *texture });
     num_textures++;
-    return texture;
+    return true;
 }
-Texture *TextureCatalog::add_texture(const char name[Texture::name_size], const char *path){
-    Texture ret = Texture::create(name, path);
-    return TextureCatalog::add_texture(&ret);
+bool TextureCatalog::add_texture(const char name[Texture::name_size], const char *path){
+    textures.insert({std::string(name), Texture::create(name, path)});
+    num_textures++;
+    return true;
 }

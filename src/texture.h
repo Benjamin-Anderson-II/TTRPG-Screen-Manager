@@ -17,6 +17,6 @@ struct TextureCatalog {
     u32 num_textures = 0;
 
     Texture *get(std::string texture_name);
-    Texture *add_texture(Texture *texture);
-    Texture *add_texture(const char name[Texture::name_size], const char *path);
+    bool add_texture(Texture *texture);
+    bool add_texture(const char name[Texture::name_size], const char *path);
 };

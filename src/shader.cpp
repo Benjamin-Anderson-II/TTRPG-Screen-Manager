@@ -85,6 +85,7 @@ bool Shader::use() {
     // as such it cannot account for multiple textures in a shader
     if(this->texture)
         glBindTextureUnit(0, this->texture->id);
+    // LOG_NOTE("Shader {}: Texture: {}", this->name, this->texture->id);
     glUseProgram(this->ProgramID);
     GLenum err = glGetError();
     if(err != GL_NO_ERROR) {
@@ -103,12 +104,13 @@ bool Shader::bind_texture(Texture *tex) {
 Shader *ShaderCatalog::get(std::string name) {
     return &shaders[name];
 }
-Shader *ShaderCatalog::add_shader(Shader *shader) {
+bool ShaderCatalog::add_shader(Shader *shader) {
     shaders.insert({ std::string(shader->name), *shader });
     num_shaders++;
-    return shader;
+    return true;
 }
-Shader *ShaderCatalog::add_shader(const char *name, const char *vertPath, const char *fragPath){
-    Shader ret = Shader::create(name, vertPath, fragPath);
-    return ShaderCatalog::add_shader(&ret);
+bool ShaderCatalog::add_shader(const char *name, const char *vertPath, const char *fragPath){
+    shaders.insert({std::string(name), Shader::create(name, vertPath, fragPath)});
+    num_shaders++;
+    return true;
 }

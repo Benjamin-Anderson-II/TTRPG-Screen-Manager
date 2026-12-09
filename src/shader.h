@@ -29,6 +29,6 @@ struct ShaderCatalog {
     u32 num_shaders = 0;
 
     Shader *get(std::string shader_name);
-    Shader *add_shader(Shader *shader);
-    Shader *add_shader(const char *name, const char *vertPath, const char *fragPath);
+    bool add_shader(Shader *shader);
+    bool add_shader(const char *name, const char *vertPath, const char *fragPath);
 };
