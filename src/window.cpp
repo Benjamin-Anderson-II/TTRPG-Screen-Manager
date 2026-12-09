@@ -8,8 +8,6 @@
 #include <SDL3/SDL_video.h>
 #include <stb_image.h>
 
-#include <cstring> // for memcpy
-
 bool _createWin(Window *win, const char winName[256]) {
     SDL_Window *window = SDL_CreateWindow(winName,
                                           WIN_DEFAULT_WIDTH, WIN_DEFAULT_HEIGHT,
@@ -41,8 +39,8 @@ bool _createWin(Window *win, const char winName[256]) {
     win->window = window;
     win->context = context;
     win->shader_catalog.add_shader("default",
-                                   "src/shaders/rectangle_default_vertex.glsl",
-                                   "src/shaders/rectangle_default_fragment.glsl");
+                                   "src/shaders/default.vert",
+                                   "src/shaders/default.frag");
     win->width = WIN_DEFAULT_WIDTH;
     win->height = WIN_DEFAULT_HEIGHT;
     win->add_rect(0, 0, win->width, win->height, nullptr);
@@ -65,12 +63,15 @@ bool create_PCWin() {
         return false;
     }
 
+    // @Duplication: The player_bg shader is used twice just so that it can have a different texture bound to it.
+    //               This is a common enough need that I need to find a better solution than recompiling the same
+    //               texture over and over again.
     PCWin->shader_catalog.add_shader("player_background",
-                                     "src/shaders/player_vertex.glsl",
-                                     "src/shaders/player_fragment.glsl");
+                                     "src/shaders/player_bg.vert",
+                                     "src/shaders/player_bg.frag");
     PCWin->shader_catalog.add_shader("window",
-                                     "src/shaders/player_vertex.glsl",
-                                     "src/shaders/player_fragment.glsl");
+                                     "src/shaders/player_bg.vert",
+                                     "src/shaders/player_bg.frag");
     PCWin->texture_catalog.add_texture("container", "textures/container.jpg");
     PCWin->texture_catalog.add_texture("hills",     "textures/800x600_Wallpaper_Blue_Sky.png");
 
