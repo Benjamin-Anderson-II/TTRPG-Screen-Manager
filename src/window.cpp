@@ -91,13 +91,8 @@ bool create_GMWin() {
 }
 
 Rect* Window::add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader) {
-    if(num_rects >= 256) return {};
-    f32 newX, newY, newW, newH;
-    newX = (float)x / (float) this->width;
-    newY = (float)y / (float) this->height;
-    newW = (float)w / (float) this->width;
-    newH = (float)h / (float) this->height;
-    rectangles[num_rects++] = Rect::create((void *)this, newX, newY, newW, newH, shader);
+    if(num_rects >= Window::max_rects) return {};
+    rectangles[num_rects++] = Rect::create((void *)this, x, y, w, h, shader);
     return &rectangles[num_rects-1];
 }
 

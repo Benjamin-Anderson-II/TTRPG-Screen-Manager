@@ -6,13 +6,7 @@
 
 // @Feature: I want the user to be able to specify which vbo flags they want
 // when creating a rectangle (mostly whether it should have dynamic or static storage)
-Rect Rect::create(void *window, f32 x, f32 y, f32 w, f32 h, Shader *shader) {
-    // params are given on the bounds [0,1], but NDC is [-1,1], 
-    // so we need to transform them
-    x = x*2-1;
-    y = y*2-1;
-    w *= 2;
-    h *= 2;
+Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     Window *win = (Window *)window;
     u32 vao = win->rects_vao;
     u32 vbo;
@@ -21,13 +15,12 @@ Rect Rect::create(void *window, f32 x, f32 y, f32 w, f32 h, Shader *shader) {
     // will decrement. Then, the next rectangle to be created will overwrite the last 
     // rectangle in the array
     u32 bindingIdx = win->num_rects;
-    vec2 p0 = {x, y};
-    vec2 p1 = {x+w, y+h};
 
-    float vertices[16] = { p0.x,  p0.y,  0,  0,
-                           p1.x,  p0.y,  1,  0,
-                           p0.x,  p1.y,  0,  1,
-                           p1.x,  p1.y,  1,  1, };
+    /* [0-w] => [-1,1] : 2x/w - 1 */
+    float vertices[16] = { (2*(float)x/(float)win->width)-1,     (2*(float)y/(float)win->height)-1,      0,  0,
+                           (2*(float)(x+w)/(float)win->width)-1, (2*(float)y/(float)win->height)-1,      1,  0,
+                           (2*(float)x/(float)win->width)-1,     (2*(float)(y+h)/(float)win->height)-1,  0,  1,
+                           (2*(float)(x+w)/(float)win->width)-1, (2*(float)(y+h)/(float)win->height)-1,  1,  1, };
 
     // Check if there's already a vbo bound to this binding index
     i32 bufId = 0;
@@ -71,8 +64,8 @@ Rect Rect::create(void *window, f32 x, f32 y, f32 w, f32 h, Shader *shader) {
 
     return {
         .vbo    = vbo,
-        .p0     = p0,
-        .p1     = p1,
+        .p0     = uvec2(x,y),
+        .p1     = uvec2(x+w,y+h),
         .shader = bound_shader,
     };
 }

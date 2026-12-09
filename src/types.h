@@ -12,3 +12,4 @@ typedef int8_t    i8;
 typedef float     f32;
 typedef double    f64;
 typedef glm::vec2 vec2;
+typedef glm::uvec2 uvec2;
