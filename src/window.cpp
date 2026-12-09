@@ -51,6 +51,11 @@ bool _createWin(Window *win, const char winName[256]) {
     return true;
 }
 
+bool _on_click(void) {
+    fprintf(stderr, "BUTTON CLICKED\n");
+    return true;
+}
+
 bool create_PCWin() {
     Window *PCWin = &win_state.PCWin;
     win_state.activeWindow = PCWin;
@@ -78,6 +83,7 @@ bool create_PCWin() {
     PCWin->add_rect(300, 225, 200, 150, PCWin->shader_catalog.get("window"));
 
     /* Buttons will go here */
+    PCWin->add_button(50, 50, 50, 50, _on_click);
 
     return true;
 }
@@ -96,12 +102,23 @@ Rect* Window::add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     return &rectangles[num_rects-1];
 }
 
+bool Window::add_button(u32 x, u32 y, u32 w, u32 h, bool (*on_click)(void)) {
+    if(num_buttons >= Window::max_buttons) return {};
+    buttons[num_buttons] = Rect::create((void *)this, x, y, w, h/* todo: add button shader */);
+    btn_onClicks[num_buttons] = on_click;
+    num_buttons++;
+    return true;
+}
+
 void render_window(Window *win) {
     if(win_state.activeWindow != win)
         activate_window(win);
     glClear(GL_COLOR_BUFFER_BIT);
     for(int i = 0; i < win->num_rects; i++) {
         win->rectangles[i].draw();
+    }
+    for(int i = 0; i < win->num_buttons; i++) {
+        win->buttons[i].draw();
     }
     SDL_GL_SwapWindow(win->window);
 }

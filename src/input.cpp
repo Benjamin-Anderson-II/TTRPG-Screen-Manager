@@ -17,15 +17,23 @@ void _keyboardEvents(SDL_KeyboardEvent event) {
 }
 
 void _mouse_down(SDL_MouseButtonEvent event) {
+    // Window *win = win_state.activeWindow;
+    // win->mouseDown = true;
+    // win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
+    /* Loop over all buttons and see if we're in range */
     Window *win = win_state.activeWindow;
-    win->mouseDown = true;
-    win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
+    for(i8 i = win->num_buttons-1; i >= 0; --i) {
+        if(event.x >= win->buttons[i].p0.x && event.x <= win->buttons[i].p1.x &&
+           win->height-event.y >= win->buttons[i].p0.y && win->height-event.y <= win->buttons[i].p1.y) {
+            win->btn_onClicks[i]();
+        }
+    }
 }
 void _mouse_up(SDL_MouseButtonEvent event) {
-    Window *win = win_state.activeWindow;
-    win->mouseDown = false;
-    win->rectangles[win->num_rects-1].destroy();
-    win->num_rects--;
+    // Window *win = win_state.activeWindow;
+    // win->mouseDown = false;
+    // win->rectangles[win->num_rects-1].destroy();
+    // win->num_rects--;
 }
 
 void _mouse_move(SDL_MouseMotionEvent event) {

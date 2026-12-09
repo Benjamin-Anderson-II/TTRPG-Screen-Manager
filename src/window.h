@@ -12,8 +12,12 @@
 
 struct Window {
     static const u8 max_rects   = 16;
+    static const u8 max_buttons = 16;
+
     char           name[256];
     Rect           rectangles[max_rects];
+    Rect           buttons[max_buttons];
+    bool (*btn_onClicks[max_buttons])(void);
     ShaderCatalog  shader_catalog;
     TextureCatalog texture_catalog;
 
@@ -24,10 +28,11 @@ struct Window {
     u16  num_shdrs = 0;
     u16  width, height;
     u8  num_rects = 0;
+    u8  num_buttons = 0;
     bool mouseDown;
 
     Rect *add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader);
-    // bool add_button(f32 x, f32 y, f32 w, f32 h);
+    bool add_button(u32 x, u32 y, u32 w, u32 h, bool (*on_click)(void));
 };
 
 bool create_PCWin();
