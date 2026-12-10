@@ -2,6 +2,7 @@
 
 #include "rectangle.h"
 #include "log.h"
+#include "state.h"
 #include "window.h"
 
 // @Feature: I want the user to be able to specify which vbo flags they want
@@ -29,8 +30,9 @@ Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     if(bufId) {
         // if yes, change the data
         vbo = bufId;
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+        // glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        // glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+        glNamedBufferSubData(vbo, 0, sizeof(vertices), vertices); // I think this is the DSA way of things
     } else {
         // if no, allocate it
         glCreateBuffers(1, &vbo);
