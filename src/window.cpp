@@ -124,11 +124,6 @@ bool init_PCWin() {
     return true;
 }
 
-/* TODO: 
- * - FILL THE CTX_MNGR STATE
- * - FINISH BAKING THE PC_WIN
- */
-
 bool setup_background(Window *win, Texture *bg_texture) {
     // Can't call Rect::create() because we don't want to create a new vbo, but
     // we still want to bind and format it, which is not an option in Rect::create()
@@ -147,13 +142,12 @@ bool setup_background(Window *win, Texture *bg_texture) {
     // Now that it's bound to the vao, put it in a Rect so we can
     // loop through it with .render_window()
     win->rect_stack[0] = Rect {
-        .vbo    = ctx_mngr.background_vbo,
-        .p0     = uvec2(0,0),
-        .p1     = uvec2(win->width, win->height),
-        .shader = ctx_mngr.shader_catalog.get("texture_fill"),
+        .p0      = uvec2(0,0),
+        .p1      = uvec2(win->width, win->height),
+        .shader  = ctx_mngr.shader_catalog.get("texture_fill"),
+        .texture = ctx_mngr.texture_catalog.get("container"),
+        .vbo     = ctx_mngr.background_vbo,
     };
-    /* TEMPORARY SOLUTION */
-    win->rect_stack[0].shader->bind_texture(ctx_mngr.texture_catalog.get("container"));
     win->num_rects++;
 
     fprintf(stderr, "setup_background: VBO: %d\n", ctx_mngr.background_vbo);

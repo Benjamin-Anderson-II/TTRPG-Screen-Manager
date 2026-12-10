@@ -13,11 +13,9 @@ struct Shader {
     static const u8 name_size = 64;
     char name[name_size];
     u32     ProgramID;
-    Texture *texture;
 
     static Shader create(const char name[name_size], const char *vertPath, const char *fragPath);
-    bool use();
-    bool bind_texture(Texture *tex);
+    bool use(Texture *tex=nullptr);
 };
 
 struct ShaderCatalog {

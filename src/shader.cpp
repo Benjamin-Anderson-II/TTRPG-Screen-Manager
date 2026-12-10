@@ -70,32 +70,26 @@ Shader Shader::create(const char name[Shader::name_size], const char *vertPath, 
 
     Shader ret = {
         .ProgramID = program,
-        .texture = nullptr,
     };
     memcpy(ret.name, name, Shader::name_size);
     return ret;
 }
 
-bool Shader::use() {
+bool Shader::use(Texture *tex) {
     if(this->ProgramID == 0) {
         LOG_ERR("Shader {}: Program ID is 0", this->name);
         return false;
     }
     // @Correctness: This will always bind textures to unit 0,
     // as such it cannot account for multiple textures in a shader
-    if(this->texture)
-        glBindTextureUnit(0, this->texture->id);
+    if(tex)
+        glBindTextureUnit(0, tex->id);
     // LOG_NOTE("Shader {}: Texture: {}", this->name, this->texture->id);
     glUseProgram(this->ProgramID);
     GLenum err = glGetError();
     if(err != GL_NO_ERROR) {
         fprintf(stderr, "ERROR IN SHADER USE: %d\n", err);
     }
-    return true;
-}
-
-bool Shader::bind_texture(Texture *tex) {
-    this->texture = tex;
     return true;
 }
 

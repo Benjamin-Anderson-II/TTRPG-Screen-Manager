@@ -7,7 +7,7 @@
 
 // @Feature: I want the user to be able to specify which vbo flags they want
 // when creating a rectangle (mostly whether it should have dynamic or static storage)
-Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
+Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader, Texture *texture) {
     Window *win = (Window *)window;
     u32 vao = win->rects_vao;
     u32 vbo;
@@ -65,10 +65,11 @@ Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     }
 
     return {
-        .vbo    = vbo,
-        .p0     = uvec2(x,y),
-        .p1     = uvec2(x+w,y+h),
-        .shader = bound_shader,
+        .p0      = uvec2(x,y),
+        .p1      = uvec2(x+w,y+h),
+        .shader  = bound_shader,
+        .texture = texture, // there is no default texture
+        .vbo     = vbo,
     };
 }
 
@@ -81,7 +82,7 @@ bool Rect::draw() {
         LOG_ERR("Rectangle w/ vbo {} has no bound shader", this->vbo);
         return false;
     }
-    this->shader->use();
+    this->shader->use(this->texture);
     glBindBuffer(GL_ARRAY_BUFFER, this->vbo);
     glVertexAttribPointer(0,2,GL_FLOAT,GL_FALSE,sizeof(float)*4,nullptr);
     glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, nullptr);
@@ -90,6 +91,11 @@ bool Rect::draw() {
 
 bool Rect::bind_shader(Shader *shader) {
     this->shader = shader;
+    return true;
+}
+
+bool Rect::bind_texture(Texture *texture) {
+    this->texture = texture;
     return true;
 }
 
