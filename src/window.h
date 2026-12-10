@@ -21,6 +21,7 @@ struct Window {
 
     SDL_Window    *window; // u32
     SDL_GLContext context; // u32
+    u32  id;
     u32  rects_vao = 0;
     u16  width, height;
     u8  num_rects = 0;

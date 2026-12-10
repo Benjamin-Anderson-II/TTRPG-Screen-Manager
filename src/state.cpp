@@ -101,7 +101,7 @@ bool init_state() {
                                  1, 1,1,1};
 
     init_GMWin(); // We need to open an OpenGL context before we can do anything.
-    // init_PCWin(); // and this is just for symmetry
+    init_PCWin(); // and this is just for symmetry
 
     fill_texture_catalog();
     fill_shader_catalog();
@@ -115,6 +115,6 @@ bool init_state() {
     ctx_mngr.background_vbo = background_vbo;
 
     fill_GMWin();
-    // fill_PCWin();
+    fill_PCWin();
     return true;
 }

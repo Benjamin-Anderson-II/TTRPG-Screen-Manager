@@ -21,7 +21,11 @@ void _mouse_down(SDL_MouseButtonEvent event) {
     // win->mouseDown = true;
     // win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
     /* Loop over all button_stack and see if we're in range */
-    Window *win = ctx_mngr.activeWindow;
+    Window *win;
+    if(event.windowID == ctx_mngr.GMWin.id)
+        win = &ctx_mngr.GMWin;
+    else
+        win = &ctx_mngr.PCWin;
     for(i8 i = win->num_buttons-1; i >= 0; --i) {
         if(event.x >= win->button_stack[i].p0.x && event.x <= win->button_stack[i].p1.x &&
            win->height-event.y >= win->button_stack[i].p0.y && win->height-event.y <= win->button_stack[i].p1.y) {
@@ -37,7 +41,11 @@ void _mouse_up(SDL_MouseButtonEvent event) {
 }
 
 void _mouse_move(SDL_MouseMotionEvent event) {
-    Window *win = ctx_mngr.activeWindow;
+    Window *win;
+    if(event.windowID == ctx_mngr.GMWin.id)
+        win = &ctx_mngr.GMWin;
+    else
+        win = &ctx_mngr.PCWin;
     if(win->mouseDown){
         Rect *rect = &win->rect_stack[win->num_rects-1];
         // x* =     x/(w/2)-1;
@@ -50,7 +58,6 @@ void _mouse_move(SDL_MouseMotionEvent event) {
 
 void pollEvents() {
     SDL_Event event;
-    Window *win = ctx_mngr.activeWindow;
     while(SDL_PollEvent(&event)) {
         switch(event.type) {
             case SDL_EVENT_KEY_DOWN:

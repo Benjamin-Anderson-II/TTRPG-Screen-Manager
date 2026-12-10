@@ -15,7 +15,8 @@ bool _createWin(Window *win, const char winName[256], bool share) {
                                           SDL_WINDOW_OPENGL);
     if(!window) return false;
 
-    SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, share);
+    if(share)
+        SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
     SDL_GLContext context = SDL_GL_CreateContext(window);
     gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress);
 
@@ -29,11 +30,6 @@ bool _createWin(Window *win, const char winName[256], bool share) {
 
     glCreateVertexArrays(1, &win->rects_vao);
     glBindVertexArray(win->rects_vao);
-    u32 ebo;
-    u32 indicies[6] = { 0,1,2, 3,2,1 };
-    glCreateBuffers(1, &ebo);
-    glNamedBufferStorage(ebo, sizeof(indicies), indicies, 0);
-    glVertexArrayElementBuffer(win->rects_vao, ebo);
 
     glDrawBuffer(GL_BACK);
     glClearColor(1,0,0,1);
@@ -41,87 +37,29 @@ bool _createWin(Window *win, const char winName[256], bool share) {
 
     win->window = window;
     win->context = context;
-    ctx_mngr.shader_catalog.add_shader("default",
-                                   "src/shaders/default.vert",
-                                   "src/shaders/default.frag");
+    win->id = SDL_GetWindowID(window);
     win->width = WIN_DEFAULT_WIDTH;
     win->height = WIN_DEFAULT_HEIGHT;
-    win->add_rect(0, 0, win->width, win->height, nullptr);
-    memcpy(win->name, winName, 256);
+    strcpy(win->name, winName);
 
     return true;
 }
 
-bool _on_click(void) {
-    fprintf(stderr, "BUTTON CLICKED\n");
+bool _on_click_gm(void) {
+    fprintf(stderr, "GM BUTTON CLICKED\n");
+    return true;
+}
+bool _on_click_pc(void) {
+    fprintf(stderr, "PC BUTTON CLICKED\n");
     return true;
 }
 
 // annoyingly I need to half-bake this if I don't want to be duplicating memory
 bool init_GMWin() {
-    Window *win = &ctx_mngr.GMWin;
-    SDL_Window *window = SDL_CreateWindow("Game Master",
-                                          WIN_DEFAULT_WIDTH, WIN_DEFAULT_HEIGHT,
-                                          SDL_WINDOW_OPENGL);
-    if(!window) return false;
-
-    SDL_GLContext context = SDL_GL_CreateContext(window);
-    gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress);
-
-    glEnable(GL_TEXTURE_2D);
-    glEnable(GL_DEBUG_OUTPUT);
-    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-    glDebugMessageCallback(GL_DebugCallback, nullptr);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE,             0, nullptr, GL_FALSE);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM, 0, nullptr, GL_TRUE);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_HIGH,   0, nullptr, GL_TRUE);
-
-    glCreateVertexArrays(1, &win->rects_vao);
-    glBindVertexArray(win->rects_vao);
-
-    glDrawBuffer(GL_BACK);
-    glClearColor(1,0,0,1);
-
-    win->window = window;
-    win->context = context;
-    win->width = WIN_DEFAULT_WIDTH;
-    win->height = WIN_DEFAULT_HEIGHT;
-    memcpy(win->name, "Game Master", 12);
-
-    return true;
+    return _createWin(&ctx_mngr.GMWin, "Game Master", false);
 }
 bool init_PCWin() {
-    Window *win = &ctx_mngr.PCWin;
-    SDL_Window *window = SDL_CreateWindow("Players",
-                                          WIN_DEFAULT_WIDTH, WIN_DEFAULT_HEIGHT,
-                                          SDL_WINDOW_OPENGL);
-    if(!window) return false;
-
-    SDL_GL_SetAttribute(SDL_GL_SHARE_WITH_CURRENT_CONTEXT, 1);
-    SDL_GLContext context = SDL_GL_CreateContext(window);
-    gladLoadGL((GLADloadfunc)SDL_GL_GetProcAddress);
-
-    glEnable(GL_TEXTURE_2D);
-    glEnable(GL_DEBUG_OUTPUT);
-    glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-    glDebugMessageCallback(GL_DebugCallback, nullptr);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE,             0, nullptr, GL_FALSE);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_MEDIUM, 0, nullptr, GL_TRUE);
-    glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_HIGH,   0, nullptr, GL_TRUE);
-
-    glCreateVertexArrays(1, &win->rects_vao);
-    glBindVertexArray(win->rects_vao);
-
-    glDrawBuffer(GL_BACK);
-    glClearColor(1,0,0,1);
-
-    win->window = window;
-    win->context = context;
-    win->width = WIN_DEFAULT_WIDTH;
-    win->height = WIN_DEFAULT_HEIGHT;
-    memcpy(win->name, "Players", 8);
-
-    return true;
+    return _createWin(&ctx_mngr.PCWin, "Players", true);
 }
 
 bool setup_background(Window *win, Texture *bg_texture) {
@@ -145,7 +83,7 @@ bool setup_background(Window *win, Texture *bg_texture) {
         .p0      = uvec2(0,0),
         .p1      = uvec2(win->width, win->height),
         .shader  = ctx_mngr.shader_catalog.get("texture_fill"),
-        .texture = ctx_mngr.texture_catalog.get("container"),
+        .texture = bg_texture,
         .vbo     = ctx_mngr.background_vbo,
     };
     win->num_rects++;
@@ -157,17 +95,22 @@ bool setup_background(Window *win, Texture *bg_texture) {
 
 bool fill_GMWin() {
     Window *win = &ctx_mngr.GMWin;
+    activate_window(win);
+    glBindBuffer(GL_ARRAY_BUFFER, ctx_mngr.rects_ebo);
     glVertexArrayElementBuffer(win->rects_vao, ctx_mngr.rects_ebo);
     setup_background(win, ctx_mngr.texture_catalog.get("container"));
 
-    win->add_button(50, 50, 50, 50, _on_click);
+    win->add_button(50, 50, 50, 50, _on_click_gm);
     return true;
 }
 bool fill_PCWin() {
     Window *win = &ctx_mngr.PCWin;
+    activate_window(win);
     glBindBuffer(GL_ARRAY_BUFFER, ctx_mngr.rects_ebo);
     glVertexArrayElementBuffer(win->rects_vao, ctx_mngr.rects_ebo);
-    setup_background(win, ctx_mngr.texture_catalog.get("container"));
+    setup_background(win, ctx_mngr.texture_catalog.get("800x600_Wallpaper_Blue_Sky"));
+
+    win->add_button(200, 200, 50, 50, _on_click_pc);
     return true;
 }
 
