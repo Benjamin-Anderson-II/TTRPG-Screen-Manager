@@ -4,11 +4,6 @@
 #include <string>
 #include "texture.h"
 
-// Separate TODO: Move Shaders and Textures out of Contexts
-//      - This one's gonna require a bit of reading (which sucks),
-//        but should make for less copy-pasting later when I'm using the same data
-//        in the GM and PC windows
-
 struct Shader {
     static const u8 name_size = 64;
     char name[name_size];
