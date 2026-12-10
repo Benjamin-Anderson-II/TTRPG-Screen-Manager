@@ -146,14 +146,14 @@ bool setup_background(Window *win, Texture *bg_texture) {
 
     // Now that it's bound to the vao, put it in a Rect so we can
     // loop through it with .render_window()
-    win->rectangles[0] = Rect {
+    win->rect_stack[0] = Rect {
         .vbo    = ctx_mngr.background_vbo,
         .p0     = uvec2(0,0),
         .p1     = uvec2(win->width, win->height),
         .shader = ctx_mngr.shader_catalog.get("texture_fill"),
     };
     /* TEMPORARY SOLUTION */
-    win->rectangles[0].shader->bind_texture(ctx_mngr.texture_catalog.get("container"));
+    win->rect_stack[0].shader->bind_texture(ctx_mngr.texture_catalog.get("container"));
     win->num_rects++;
 
     fprintf(stderr, "setup_background: VBO: %d\n", ctx_mngr.background_vbo);
@@ -179,13 +179,13 @@ bool fill_PCWin() {
 
 Rect* Window::add_rect(u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     if(num_rects >= Window::max_rects) return {};
-    rectangles[num_rects++] = Rect::create((void *)this, x, y, w, h, shader);
-    return &rectangles[num_rects-1];
+    rect_stack[num_rects++] = Rect::create((void *)this, x, y, w, h, shader);
+    return &rect_stack[num_rects-1];
 }
 
 bool Window::add_button(u32 x, u32 y, u32 w, u32 h, bool (*on_click)(void)) {
     if(num_buttons >= Window::max_buttons) return {};
-    buttons[num_buttons] = Rect::create((void *)this, x, y, w, h/* todo: add button shader */);
+    button_stack[num_buttons] = Rect::create((void *)this, x, y, w, h/* todo: add button shader */);
     btn_onClicks[num_buttons] = on_click;
     num_buttons++;
     return true;
@@ -196,10 +196,10 @@ void render_window(Window *win) {
         activate_window(win);
     glClear(GL_COLOR_BUFFER_BIT);
     for(int i = 0; i < win->num_rects; i++) {
-        win->rectangles[i].draw();
+        win->rect_stack[i].draw();
     }
     for(int i = 0; i < win->num_buttons; i++) {
-        win->buttons[i].draw();
+        win->button_stack[i].draw();
     }
     SDL_GL_SwapWindow(win->window);
 }

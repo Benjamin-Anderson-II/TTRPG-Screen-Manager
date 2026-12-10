@@ -15,8 +15,8 @@ struct Window {
     static const u8 max_buttons = 16;
 
     char           name[256];
-    Rect           rectangles[max_rects];
-    Rect           buttons[max_buttons];
+    Rect           rect_stack[max_rects];
+    Rect           button_stack[max_buttons];
     bool (*btn_onClicks[max_buttons])(void);
 
     SDL_Window    *window; // u32

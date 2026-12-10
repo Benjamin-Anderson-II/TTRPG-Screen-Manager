@@ -20,11 +20,11 @@ void _mouse_down(SDL_MouseButtonEvent event) {
     // Window *win = ctx_mngr.activeWindow;
     // win->mouseDown = true;
     // win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
-    /* Loop over all buttons and see if we're in range */
+    /* Loop over all button_stack and see if we're in range */
     Window *win = ctx_mngr.activeWindow;
     for(i8 i = win->num_buttons-1; i >= 0; --i) {
-        if(event.x >= win->buttons[i].p0.x && event.x <= win->buttons[i].p1.x &&
-           win->height-event.y >= win->buttons[i].p0.y && win->height-event.y <= win->buttons[i].p1.y) {
+        if(event.x >= win->button_stack[i].p0.x && event.x <= win->button_stack[i].p1.x &&
+           win->height-event.y >= win->button_stack[i].p0.y && win->height-event.y <= win->button_stack[i].p1.y) {
             win->btn_onClicks[i]();
         }
     }
@@ -32,14 +32,14 @@ void _mouse_down(SDL_MouseButtonEvent event) {
 void _mouse_up(SDL_MouseButtonEvent event) {
     // Window *win = ctx_mngr.activeWindow;
     // win->mouseDown = false;
-    // win->rectangles[win->num_rects-1].destroy();
+    // win->rect_stack[win->num_rects-1].destroy();
     // win->num_rects--;
 }
 
 void _mouse_move(SDL_MouseMotionEvent event) {
     Window *win = ctx_mngr.activeWindow;
     if(win->mouseDown){
-        Rect *rect = &win->rectangles[win->num_rects-1];
+        Rect *rect = &win->rect_stack[win->num_rects-1];
         // x* =     x/(w/2)-1;
         // y* = (h-y)/(h/2)-1;   The (h-y) is to account for SDL having a different coord system
         float newX = event.x / ((float)win->width  / 2.) - 1;
