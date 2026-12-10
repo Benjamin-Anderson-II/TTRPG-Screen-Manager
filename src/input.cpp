@@ -7,21 +7,21 @@
 void _keyboardEvents(SDL_KeyboardEvent event) {
     switch(event.key) {
         case SDLK_ESCAPE:
-        win_state.shouldClose = true;
+        ctx_mngr.shouldClose = true;
         break;
         case SDLK_Q:
-        win_state.shouldClose=true;
+        ctx_mngr.shouldClose=true;
         break;
         default: break;
     }
 }
 
 void _mouse_down(SDL_MouseButtonEvent event) {
-    // Window *win = win_state.activeWindow;
+    // Window *win = ctx_mngr.activeWindow;
     // win->mouseDown = true;
     // win->add_rect(event.x, win->height-event.y, 0, 0, win->shader_catalog.get("window"));
     /* Loop over all buttons and see if we're in range */
-    Window *win = win_state.activeWindow;
+    Window *win = ctx_mngr.activeWindow;
     for(i8 i = win->num_buttons-1; i >= 0; --i) {
         if(event.x >= win->buttons[i].p0.x && event.x <= win->buttons[i].p1.x &&
            win->height-event.y >= win->buttons[i].p0.y && win->height-event.y <= win->buttons[i].p1.y) {
@@ -30,14 +30,14 @@ void _mouse_down(SDL_MouseButtonEvent event) {
     }
 }
 void _mouse_up(SDL_MouseButtonEvent event) {
-    // Window *win = win_state.activeWindow;
+    // Window *win = ctx_mngr.activeWindow;
     // win->mouseDown = false;
     // win->rectangles[win->num_rects-1].destroy();
     // win->num_rects--;
 }
 
 void _mouse_move(SDL_MouseMotionEvent event) {
-    Window *win = win_state.activeWindow;
+    Window *win = ctx_mngr.activeWindow;
     if(win->mouseDown){
         Rect *rect = &win->rectangles[win->num_rects-1];
         // x* =     x/(w/2)-1;
@@ -50,7 +50,7 @@ void _mouse_move(SDL_MouseMotionEvent event) {
 
 void pollEvents() {
     SDL_Event event;
-    Window *win = win_state.activeWindow;
+    Window *win = ctx_mngr.activeWindow;
     while(SDL_PollEvent(&event)) {
         switch(event.type) {
             case SDL_EVENT_KEY_DOWN:
@@ -70,7 +70,7 @@ void pollEvents() {
             break;
 
             case SDL_EVENT_QUIT:
-            win_state.shouldClose = true;
+            ctx_mngr.shouldClose = true;
             break;
 
             default: break;

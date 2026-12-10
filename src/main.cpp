@@ -15,10 +15,10 @@
 #include "log.h"
 #include "input.h"
 
-#define PC_ONLY
+#define GM_ONLY
 
 std::ofstream logFile;
-ContextManager win_state;
+ContextManager ctx_mngr;
 
 
 bool init(){
@@ -39,10 +39,11 @@ bool init(){
     }
 
     // Create Windows
-    create_PCWin();
-    #ifndef PC_ONLY
-    create_GMWin();
-    #endif
+    init_state();
+    // init_GMWin();
+    // #ifndef GM_ONLY
+    // create_PCWin();
+    // #endif
 
     LOG_NOTE("OpenGL Version: {}", reinterpret_cast<const char*>(glGetString(GL_VERSION)));
 
@@ -50,9 +51,9 @@ bool init(){
 }
 
 void destroy() {
-    destroy_window(&win_state.PCWin);
+    destroy_window(&ctx_mngr.PCWin);
     #ifndef PC_ONLY
-    destroy_window(&win_state.GMWin);
+    destroy_window(&ctx_mngr.GMWin);
     #endif
     SDL_Quit();
     LOG_NOTE("SDL Terminated");
@@ -65,12 +66,12 @@ int main(int argc, const char *argv[]) {
     init();
 
     do {
-        render_window(&win_state.PCWin);
+        render_window(&ctx_mngr.PCWin);
         #ifndef PC_ONLY
-        render_window(&win_state.GMWin);
+        render_window(&ctx_mngr.GMWin);
         #endif
         pollEvents();
-    } while(!win_state.shouldClose);
+    } while(!ctx_mngr.shouldClose);
 
     destroy();
     return 0;

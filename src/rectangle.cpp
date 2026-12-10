@@ -52,8 +52,8 @@ Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
     LOG_NOTE("NEW RECTANGLE: vbo {}", vbo);
 
     if(bound_shader == nullptr) {
-        if(win->shader_catalog.shaders.count("default") != 0) {
-            bound_shader = &win->shader_catalog.shaders.at("default");
+        if(ctx_mngr.shader_catalog.shaders.count("default") != 0) {
+            bound_shader = &ctx_mngr.shader_catalog.shaders.at("default");
         } else {
             LOG_ERR("No Default Shader to Bind!");
             return {};
@@ -71,6 +71,10 @@ Rect Rect::create(void *window, u32 x, u32 y, u32 w, u32 h, Shader *shader) {
 }
 
 bool Rect::draw() {
+    if(this->vbo == 0) {
+        LOG_ERR("Rectangle has vbo: 0");
+        return false;
+    }
     if(!this->shader) {
         LOG_ERR("Rectangle w/ vbo {} has no bound shader", this->vbo);
         return false;
@@ -90,6 +94,7 @@ bool Rect::bind_shader(Shader *shader) {
 // @Speed: when there's more going on, check if this is slower than just having
 // p0 and p1 be uniform variables passed into the shaders, or some other alternative
 //  Currently, having it this way forces all of the rectangles to use dynamic GPU memory
+/* @Broken: has not been updated to use the new uvec2 Rect schema */
 void Rect::change_pos(vec2 p0, vec2 p1) {
     this->p0 = p0;
     this->p1 = p1;
@@ -107,7 +112,7 @@ void Rect::change_pos(vec2 p0, vec2 p1) {
 //  Note: The fragment shader for these doesn't run at all, though the texture unit
 //  seems to be correctly bound, as the color of the rect is the average color of the
 //  currently bound texture. (I tried discarding half of the screen, and it stopped 
-//                            working after glDeleteBuffers was called)
+//                            discarding after glDeleteBuffers was called)
 // @Fix: Removing call to glDeleteBuffers. The rectangles will instead check on
 // creation if the binding index is already in use and either change or allocate data
 // accordingly

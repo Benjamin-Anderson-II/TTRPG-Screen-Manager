@@ -18,14 +18,10 @@ struct Window {
     Rect           rectangles[max_rects];
     Rect           buttons[max_buttons];
     bool (*btn_onClicks[max_buttons])(void);
-    ShaderCatalog  shader_catalog;
-    TextureCatalog texture_catalog;
 
     SDL_Window    *window; // u32
     SDL_GLContext context; // u32
     u32  rects_vao = 0;
-    u16  num_txtrs = 0;
-    u16  num_shdrs = 0;
     u16  width, height;
     u8  num_rects = 0;
     u8  num_buttons = 0;
@@ -35,8 +31,15 @@ struct Window {
     bool add_button(u32 x, u32 y, u32 w, u32 h, bool (*on_click)(void));
 };
 
-bool create_PCWin();
-bool create_GMWin();
+// I have to half-bake the first context so that I can write all of the
+// shared info inbetween the creation of the two of them.
+bool init_GMWin();
+bool init_PCWin(); // init-fill is here for symmetry, technically they should
+                   // be one function
+
+// Here's where we give the windows their backgrounds and all of their features.
+bool fill_GMWin();
+bool fill_PCWin();
 
 void render_window(Window *);
 
